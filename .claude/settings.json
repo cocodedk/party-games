@@ -1,0 +1,9 @@
+{
+  "skillOverrides": {
+    "project-skill-trim": "off"
+  },
+  "enabledPlugins": {
+    "graph@graph-loop": true,
+    "superpowers@anthropic-plugin-directory": true
+  }
+}
