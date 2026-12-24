@@ -16,8 +16,9 @@ MODE=1920x1080@60 # a Pi 4 picks 4K at 30 Hz by itself, too slow to play
 
 install() {
   npm run build
-  local deps
-  mapfile -t deps < <(npm ls --omit=dev --all --parseable | grep -o 'node_modules/.*')
+  local listed deps
+  listed=$(npm ls --omit=dev --all --parseable | grep -o 'node_modules/.*')
+  mapfile -t deps <<<"$listed"
   rsync -aR --delete package.json server web/shared dist "${deps[@]}" "$PI:team-pong/"
   ssh "$PI" PORT=$PORT bash -s <<'PI_SIDE'
 set -euo pipefail
@@ -47,14 +48,15 @@ for _ in $(seq 20); do
   sleep 1
   output=$(~/team-pong/usr/bin/wlr-randr 2>/dev/null | awk 'NR == 1 { print $1 }') && [ -n "$output" ] && break
 done
-~/team-pong/usr/bin/wlr-randr --output "$output" --mode "$MODE"
+[ -n "$output" ] && ~/team-pong/usr/bin/wlr-randr --output "$output" --mode "$MODE" \
+  || { echo "The TV did not switch to $MODE; run this script with stop to put the kiosk back." >&2; exit 1; }
 PI_SIDE
   echo "Team Pong is on the TV: scan its QR code with a phone on the same Wi-Fi."
 }
 
 stop() {
   # shellcheck disable=SC2029 # the paths are set here
-  ssh "$PI" "sudo rm -rf $OVERRIDE && sudo systemctl daemon-reload && sudo systemctl restart $KIOSK; sudo systemctl stop team-pong"
+  ssh "$PI" "sudo systemctl stop team-pong 2>/dev/null; sudo rm -rf $OVERRIDE && sudo systemctl daemon-reload && sudo systemctl restart $KIOSK"
 }
 
 case "${1:-play}" in
