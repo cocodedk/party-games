@@ -97,9 +97,11 @@ function goalSide(ball) {
   return null;
 }
 
-// The pose change this step: frozen bats ignore their target.
+// The pose change this step: frozen bats ignore their target. A bat looks the same every half turn, so one
+// frozen while its finger circles moves to the nearest such angle and has no pile of turns to unwind on thawing.
 function plan(bat, dt, now) {
   if (frozen(bat, now)) {
+    bat.a += Math.round((bat.target.a - bat.a) / Math.PI) * Math.PI;
     bat.vx = bat.vy = bat.va = 0;
     return { x: 0, y: 0, a: 0 };
   }

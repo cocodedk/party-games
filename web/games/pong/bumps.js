@@ -1,7 +1,11 @@
 // Teammate bumps: overlapping teammates are pushed apart; the ones that were free freeze.
-import { BAT_THICKNESS, BUMP_FREEZE_MS, BUMP_SEPARATE_TRIES, EVENT } from '../../shared/constants.js';
+import {
+  BAT_LENGTH, BAT_THICKNESS, BUMP_FREEZE_MS, BUMP_SEPARATE_TRIES, BUMP_SLACK, EVENT,
+} from '../../shared/constants.js';
 import { batEnds, clamp } from './bat.js';
 import { sub, dot, len, unit, cross, closest } from './geom.js';
+
+const APART = BAT_LENGTH + BAT_THICKNESS; // bats whose centres are this far apart cannot touch
 
 // A frozen bat ignores its target; separation can still move it.
 export const frozen = (bat, now) => now < (bat.frozenUntil || 0);
@@ -37,9 +41,9 @@ export function bump(bats, now, events) {
     for (let i = 0; i < bats.length; i++) {
       for (let j = i + 1; j < bats.length; j++) {
         const [a, b] = [bats[i], bats[j]];
-        if (a.team !== b.team) continue;
+        if (a.team !== b.team || len(sub(a, b)) >= APART) continue;
         const { d, dir } = contact(a, b);
-        if (d >= BAT_THICKNESS) continue;
+        if (d >= BAT_THICKNESS - BUMP_SLACK) continue;
         overlap = true;
         touched.set(`${i},${j}`, [a, b]);
         const need = BAT_THICKNESS - d;

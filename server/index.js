@@ -63,7 +63,7 @@ export function startServer({ port = DEFAULT_PORT, root = SITE_ROOT } = {}) {
   }));
 }
 
-if (import.meta.main) {
+if (process.argv[1] === import.meta.filename) { // import.meta.main needs Node 24; a Raspberry Pi has 20
   const { base } = await startServer({ port: Number(process.env[PORT_ENV]) || DEFAULT_PORT });
   console.log(`Screen: ${base}/screen`);
 }

@@ -1,18 +1,18 @@
-// Canvas drawing of the field, bats, ball and match text, stretched to the canvas width with the device-pixel ratio capped.
+// Canvas drawing of the field, bats, ball and match text, stretched to the canvas width.
 import { batEnds } from './bat.js';
 import { frozen } from './bumps.js';
 import {
-  FIELD_W, FIELD_H, BAT_THICKNESS, DPR_MAX, FIELD_COLOR, LINE_COLOR, LINE_WIDTH, MIDLINE_DASH, BALL_RADIUS,
+  FIELD_W, FIELD_H, BAT_THICKNESS, CANVAS_W_MAX, FIELD_COLOR, LINE_COLOR, LINE_WIDTH, MIDLINE_DASH, BALL_RADIUS,
   HUD, S_PER_MIN, CLOCK_SECONDS_DIGITS, TEAM, TEAMS, BUMP_BLINK_MS, GOAL_TOP, GOAL_BOTTOM, BAT_NAME,
 } from '../../shared/constants.js';
 
 /**
- * Matches the canvas buffer to its CSS size (DPR capped) and returns the field-to-pixel transform:
+ * Matches the canvas buffer to its size on screen, at most CANVAS_W_MAX wide, and returns the field-to-pixel transform:
  * sx stretches the field edge to edge, sy fits its height (centred), so a wide screen has no side bars;
  * family is the page's font, read here once rather than every frame.
  */
 export function fit(canvas) {
-  const dpr = Math.min(window.devicePixelRatio || 1, DPR_MAX);
+  const dpr = Math.min(window.devicePixelRatio || 1, CANVAS_W_MAX / canvas.clientWidth);
   canvas.width = Math.round(canvas.clientWidth * dpr);
   canvas.height = Math.round(canvas.clientHeight * dpr);
   const sx = canvas.width / FIELD_W;

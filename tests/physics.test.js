@@ -174,3 +174,16 @@ test('a frozen bat ignores its target but still deflects the ball', () => {
   assert.deepEqual(stepWorld({ ball: ball(8, 1, 0, 0), bats: [f1, f2], now }, DT), []);
   assert.ok(batGap(f1, f2) >= BAT_THICKNESS - EPS);
 });
+
+test('a bumped pair that holds still does not freeze again, and a circling finger leaves no turns to unwind', () => {
+  const [a, b] = [bat('a', 3, 4.5, 0.26), bat('b', 3.1, 4.5, 0.58)]; // angles whose separation rounds a hair short
+  const world = { ball: null, bats: [a, b], now: 1 };
+  stepWorld(world, DT);
+  for (const bt of [a, b]) bt.target = { x: bt.x, y: bt.y, a: bt.a };
+  a.target.a += 20 * Math.PI; // ten full circles while frozen
+  const events = [];
+  const end = a.frozenUntil + BUMP_FREEZE_MS;
+  while (world.now < end) events.push(...stepWorld(world, DT));
+  assert.deepEqual(events, []);
+  assert.ok(Math.abs(a.va) < EPS);
+});
