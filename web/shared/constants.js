@@ -134,7 +134,7 @@ export const PHONE_TEXT = {
 };
 
 // Screen page.
-export const DPR_MAX = 1.5; // canvas pixels per CSS pixel, capped for cheap drawing on a TV
+export const CANVAS_W_MAX = 1280; // canvas pixels, scaled up by the browser: a Raspberry Pi 4 cannot fill 1080p 60 times a second
 export const TEAM_NAME = { [TEAM.LEFT]: 'Left team', [TEAM.RIGHT]: 'Right team' };
 export const FIELD_COLOR = '#000';
 export const LINE_COLOR = '#fff'; // field lines, ball and match text
